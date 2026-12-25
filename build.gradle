@@ -28,6 +28,10 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+mkdir("run/client")
+mkdir("run/client2")
+mkdir("run/server")
+
 neoForge {
     version = project.neo_version
 
@@ -39,22 +43,44 @@ neoForge {
     runs {
         client {
             client()
+
+            gameDirectory = project.file('run/client')
+
+            programArguments.addAll('--username', 'Dev')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        client2 {
+            client()
+
+            gameDirectory = project.file('run/client2')
+
+            programArguments.addAll('--username', 'Dev2')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         server {
             server()
+
+            gameDirectory = project.file('run/server')
+
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         gameTestServer {
             type = "gameTestServer"
+
+            gameDirectory = project.file('run/server')
+
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         data {
             data()
+
+            gameDirectory = project.file('run/server')
+
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 

@@ -1,0 +1,6 @@
+{
+  "command.mekanismadminoverride.add.success": "Successfully added to overrides",
+  "command.mekanismadminoverride.remove.success": "Successfully removed from overrides",
+  "command.mekanismadminoverride.list": "The following players have override access: %s",
+  "command.mekanismadminoverride.not_player": "This command must be ran as a player or have a player selector argument passed"
+}
