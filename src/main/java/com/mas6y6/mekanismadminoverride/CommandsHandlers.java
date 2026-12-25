@@ -1,5 +1,6 @@
 package com.mas6y6.mekanismadminoverride;
 
+import com.mas6y6.mekanismadminoverride.network.SyncOverridesFromServerPacket;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -9,6 +10,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 
@@ -56,6 +58,19 @@ public class CommandsHandlers {
     }
 
     private static int listCommandExecute(CommandContext<CommandSourceStack> context) {
+        if (context.getSource().isPlayer()) {
+            ServerPlayer player = context.getSource().getPlayer();
+            assert player != null;
+            if (!NetworkRegistry.hasChannel(
+                    player.connection,
+                    SyncOverridesFromServerPacket.TYPE.id()
+            )) {
+                context.getSource().sendFailure(Component.literal("Please install \"Mekanism: Admin Security Override\" on this client to use this command."));
+
+                return 0;
+            }
+        }
+
         MinecraftServer server = Objects.requireNonNull(ServerLifecycleHooks.getCurrentServer());
 
         List<String> usernames = AdminOverride.getOverrides().stream()
@@ -86,6 +101,15 @@ public class CommandsHandlers {
             player = context.getSource().getPlayerOrException();
         }
 
+        if (!NetworkRegistry.hasChannel(
+                player.connection,
+                SyncOverridesFromServerPacket.TYPE.id()
+        )) {
+            context.getSource().sendFailure(Component.literal("Please install \"Mekanism: Admin Security Override\" on this client to use this command."));
+
+            return 0;
+        }
+
         AdminOverride.addOverride(player.getUUID());
 
         context.getSource().sendSystemMessage(
@@ -109,6 +133,15 @@ public class CommandsHandlers {
             }
 
             player = context.getSource().getPlayerOrException();
+        }
+
+        if (!NetworkRegistry.hasChannel(
+                player.connection,
+                SyncOverridesFromServerPacket.TYPE.id()
+        )) {
+            context.getSource().sendFailure(Component.literal("Please install \"Mekanism: Admin Security Override\" on this client to use this command."));
+
+            return 0;
         }
 
         AdminOverride.addOverride(player.getUUID());
